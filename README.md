@@ -55,18 +55,19 @@ The contact form on `/about/#contact` submits to `functions/api/contact.ts` (Clo
    - `CONTACT_TO_EMAIL` — `alex@izumidigital.pt`
    - `CONTACT_FROM_EMAIL` — `Izumi Digital Contact <contact@izumidigital.pt>`
 
-## Deploying to Cloudflare Pages & Cutover Checklist
+## Deploying to Cloudflare Workers & Pages (Static Assets)
 
-1. Push this directory as a GitHub repository.
-2. In Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → Connect GitHub repo:
-   - Framework preset: `Astro`
-   - Build command: `npm run build`
-   - Build output directory: `dist`
-3. Verify the staging preview URL (`https://<project>.pages.dev`) on desktop and mobile.
+1. Push this repository to GitHub (`alexizumi/izumidigital-site`).
+2. In Cloudflare Dashboard → **Compute → Workers & Pages → + Create application** → Import **`alexizumi/izumidigital-site`**:
+   - **Project name:** `izumidigital-site`
+   - **Build command:** `npm run build`
+   - **Deploy command:** `npx wrangler deploy`
+   - Click **Deploy** — Cloudflare builds `./dist` and deploys via `wrangler.jsonc` (serving static files from `./dist` with `_headers`, `_redirects`, and `404.html`, and routing `/api/contact` to `worker/index.ts`).
+3. Verify the staging preview URL (`https://izumidigital-site.<your-subdomain>.workers.dev`) on desktop and mobile.
 4. **DNS Cutover (keep OVH Registrar + Email intact):**
    - Add `izumidigital.pt` to Cloudflare DNS (Free plan) and verify all existing OVH `MX` (`mx1/mx2/mxb.ovh.net`) and `SPF` (`v=spf1 include:mx.ovh.com ~all`) records are copied with **DNS Only (grey cloud)**.
    - Add missing DMARC record: `_dmarc.izumidigital.pt` TXT → `v=DMARC1; p=none; rua=mailto:alex@izumidigital.pt`.
    - Switch nameservers at OVH to Cloudflare's assigned nameservers.
-   - Bind custom domains `izumidigital.pt` and `www.izumidigital.pt` in Cloudflare Pages, and add a Redirect Rule (`https://www.izumidigital.pt/*` → `301` `https://izumidigital.pt/$1`).
+   - Attach Custom Domain `izumidigital.pt` in Cloudflare Workers → **Settings → Domains & Routes**, and add a Redirect Rule (`https://www.izumidigital.pt/*` → `301` `https://izumidigital.pt/$1`).
 5. Run `..\check-sites.ps1 -Urls @('https://izumidigital.pt/', 'https://www.izumidigital.pt/')` and test sending/receiving mail on `alex@izumidigital.pt`.
 6. Keep legacy OVH WordPress intact for 7 days as rollback, then archive offline and remove `~/www/izumidigital` from `izumidig-1`.
