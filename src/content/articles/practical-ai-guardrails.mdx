@@ -1,0 +1,29 @@
+---
+title: "Practical AI Guardrails for Solo Builders and Small Teams"
+description: "How to get real leverage from AI coding and content workflows without shipping insecure shortcuts, bloated dependencies, or generic brand voice."
+pubDate: 2026-11-18
+topic: "ai"
+tags: ["ai-workflows", "appsec", "branding", "productivity"]
+featured: false
+draft: false
+---
+
+> **Starter draft note:** Edit or replace this file in `src/content/articles/practical-ai-guardrails.mdx` with your own perspective.
+
+AI tools can collapse weeks of scaffolding into an afternoon—but speed without review just helps you ship subtle bugs and forgettable copy faster.
+
+Whether you are building a side SaaS product or outlining a content strategy, a few lightweight guardrails keep quality high.
+
+## Treat AI Output as Untrusted Input
+
+From a security standpoint, generated code should go through the exact same scrutiny as any third-party pull request:
+
+- **Inspect every dependency** added to `package.json`—unnecessary packages expand supply-chain risk.
+- **Keep secrets strictly server-side** (environment variables in Cloudflare Pages / server functions, never prefixed with `PUBLIC_`).
+- **Validate inputs at the boundary**—forms, webhooks, and API endpoints still need server-side validation, escaping, and anti-abuse controls.
+
+## Keep Your Voice Human
+
+On the branding and marketing side, readers can spot generic AI-written prose in two sentences. Use AI to challenge your structure, stress-test edge cases, or tighten phrasing—but anchor every article in **real experience, specific trade-offs, and honest opinions**.
+
+That human perspective is the one moat that never commoditises.

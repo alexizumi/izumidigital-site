@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://izumidigital.pt/sitemap-index.xml

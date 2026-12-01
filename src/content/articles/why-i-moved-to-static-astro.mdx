@@ -1,0 +1,49 @@
+---
+title: "Why I Moved Izumi Digital Off WordPress to Static Astro"
+description: "Lessons from hardening shared hosting, shrinking the attack surface to zero PHP, and turning an agency site into a fast independent publication."
+pubDate: 2026-11-30
+topic: "security"
+tags: ["static-sites", "astro", "hardening", "cloudflare-pages"]
+featured: true
+draft: false
+---
+
+> **Starter draft note:** Feel free to edit, rewrite, or replace this starter post in `src/content/articles/` with your own first article—or set `draft: true` in the frontmatter to hide it from production builds.
+
+For years, WordPress was my default answer whenever a website needed to go live quickly. It is flexible, familiar, and works well when a client genuinely needs a visual dashboard every week.
+
+The trade-off only becomes painfully obvious when you maintain multiple sites on the side while working full-time in IT security: **every plugin, theme, PHP runtime, and shared hosting account is a living attack surface**.
+
+## The Hidden Maintenance Tax of Dynamic Stacks
+
+Even a well-configured WordPress site requires continuous defensive hygiene:
+
+- Monitoring core, theme, and plugin advisories every week
+- Keeping backups isolated off-server and actually testing restores
+- Enforcing strict file permissions, disabling `xmlrpc.php`, and watching for lateral movement on shared Linux accounts
+- Ensuring page builders don't quietly bloat JavaScript payloads or introduce console errors
+
+When a site is primarily **articles, projects, and a contact form**, running a full PHP + MySQL stack on every page request is unnecessary risk.
+
+## Choosing Boring, Minimal Security Architecture
+
+Rebuilding `izumidigital.pt` with **Astro + Tailwind CSS + MDX** on **Cloudflare Pages** eliminates entire classes of vulnerabilities by design:
+
+1. **No database or server-side CMS login** to brute-force or inject.
+2. **Immutable static HTML/CSS** served from the edge with near-instant TTFB.
+3. **Strict HTTP security headers** enforced at the edge via `public/_headers`, including `HSTS`, `X-Frame-Options: DENY`, and a tight `Content-Security-Policy`.
+4. **Isolated contact endpoint** using a single Cloudflare Pages Function protected by Cloudflare Turnstile and a honeypot trap.
+
+```text
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+```
+
+## Writing Directly in Git
+
+Publishing a new article is now just creating a Markdown/MDX file in `src/content/articles/`, committing, and pushing to GitHub. No plugin updates, no database migrations, and full version history for every paragraph.
+
+Security works best when the simplest path is also the safest one.

@@ -1,0 +1,147 @@
+---
+import { getCollection } from 'astro:content';
+import { SITE, TOPIC_LIST } from '@/data/site';
+import { getPublishedArticles } from '@/utils/articles';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArticleCard from '@/components/ArticleCard.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+
+const articles = await getPublishedArticles();
+const featuredArticle = articles.find((a) => a.data.featured) ?? articles[0];
+const recentArticles = articles
+  .filter((a) => a.id !== featuredArticle?.id)
+  .slice(0, 5);
+
+const projects = (await getCollection('projects'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+---
+
+<BaseLayout>
+  <!-- Editorial Hero -->
+  <section class="mx-auto max-w-5xl px-4 pt-12 pb-12 sm:px-6 sm:pt-20 sm:pb-16">
+    <div class="max-w-3xl">
+      <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[var(--color-accent)]">
+        Independent Publication &amp; Digital Lab
+      </p>
+
+      <h1 class="mt-4 font-serif text-4xl font-medium leading-[1.12] tracking-[-0.025em] text-[var(--color-ink)] sm:text-5xl lg:text-[3.35rem]">
+        Writing at the intersection of security, web craft, AI, and digital clarity.
+      </h1>
+
+      <p class="mt-5 max-w-2xl text-base leading-relaxed text-[var(--color-ink-muted)] sm:text-lg">
+        I’m Alex — working by day in IT helpdesk &amp; security engineering, and writing here
+        about what I learn across cybersecurity, resilient web design, AI workflows, branding,
+        and digital marketing.
+      </p>
+
+      <!-- Topic Pills -->
+      <div class="mt-7 flex flex-wrap items-center gap-2">
+        {
+          TOPIC_LIST.map((topic) => (
+            <a
+              href={`/topics/${topic.slug}/`}
+              class="rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--color-ink-muted)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-ink)]"
+            >
+              {topic.label}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured & Recent Articles -->
+  <section class="mx-auto max-w-5xl border-t border-[var(--color-border)] px-4 py-12 sm:px-6 sm:py-16">
+    <div class="flex items-baseline justify-between gap-4">
+      <div>
+        <h2 class="font-serif text-2xl font-medium tracking-[-0.015em] text-[var(--color-ink)] sm:text-3xl">
+          Latest Writing
+        </h2>
+        <p class="mt-1 text-sm text-[var(--color-ink-muted)]">
+          Field notes, essays, and practical playbooks.
+        </p>
+      </div>
+      <a
+        href="/articles/"
+        class="shrink-0 font-mono text-xs font-medium text-[var(--color-accent)] transition-colors hover:text-[var(--color-accent-hover)]"
+      >
+        All articles &rarr;
+      </a>
+    </div>
+
+    {
+      featuredArticle && (
+        <div class="mt-7">
+          <ArticleCard article={featuredArticle} variant="featured" />
+        </div>
+      )
+    }
+
+    {
+      recentArticles.length > 0 && (
+        <div class="mt-6 divide-y divide-[var(--color-border)]">
+          {recentArticles.map((article) => (
+            <ArticleCard article={article} />
+          ))}
+        </div>
+      )
+    }
+  </section>
+
+  <!-- Selected Projects & Websites -->
+  <section class="mx-auto max-w-5xl border-t border-[var(--color-border)] px-4 py-12 sm:px-6 sm:py-16">
+    <div class="flex items-baseline justify-between gap-4">
+      <div>
+        <h2 class="font-serif text-2xl font-medium tracking-[-0.015em] text-[var(--color-ink)] sm:text-3xl">
+          Selected Projects &amp; Websites
+        </h2>
+        <p class="mt-1 text-sm text-[var(--color-ink-muted)]">
+          Products I’m building alongside recent websites I’ve designed, engineered, and hardened.
+        </p>
+      </div>
+      <a
+        href="/projects/"
+        class="shrink-0 font-mono text-xs font-medium text-[var(--color-accent)] transition-colors hover:text-[var(--color-accent-hover)]"
+      >
+        View all &rarr;
+      </a>
+    </div>
+
+    <div class="mt-7 grid gap-5 md:grid-cols-3">
+      {projects.map((project) => <ProjectCard project={project} compact={true} />)}
+    </div>
+  </section>
+
+  <!-- Low-pressure About / Contact CTA -->
+  <section class="mx-auto max-w-5xl px-4 pt-4 sm:px-6">
+    <div class="flex flex-col justify-between gap-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:flex-row sm:items-center sm:p-8">
+      <div class="max-w-xl">
+        <p class="font-mono text-xs uppercase tracking-wider text-[var(--color-accent)]">
+          Say hello
+        </p>
+        <h2 class="mt-2 font-serif text-2xl font-medium text-[var(--color-ink)]">
+          Want to swap ideas, talk security, or collaborate?
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+          {SITE.name} is no longer a traditional agency—it’s my home for writing and
+          independent projects. If something here sparked a thought, I’d love to hear from you.
+        </p>
+      </div>
+      <div class="flex shrink-0 flex-wrap gap-3">
+        <a
+          href="/about/#contact"
+          class="inline-flex items-center justify-center rounded-lg bg-[var(--color-ink)] px-5 py-2.5 text-sm font-medium text-[var(--color-canvas)] transition-opacity hover:opacity-90"
+        >
+          Get in touch
+        </a>
+        <a
+          href="/about/"
+          class="inline-flex items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-canvas)] px-4 py-2.5 text-sm font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-accent)]"
+        >
+          About me
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

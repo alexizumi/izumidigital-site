@@ -1,0 +1,84 @@
+---
+import { SITE, TOPIC_LIST } from '@/data/site';
+import Logo from './Logo.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-20 border-t border-[var(--color-border)] bg-[var(--color-surface)]/50">
+  <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+    <div class="grid gap-10 md:grid-cols-12">
+      <div class="md:col-span-5 space-y-3">
+        <a href="/" class="inline-flex items-center">
+          <Logo size="sm" />
+        </a>
+        <p class="max-w-sm text-sm leading-relaxed text-[var(--color-ink-muted)]">
+          {SITE.tagline}
+        </p>
+      </div>
+
+      <div class="md:col-span-4 space-y-3">
+        <h2 class="font-mono text-xs font-medium uppercase tracking-wider text-[var(--color-ink-muted)]">
+          Topics
+        </h2>
+        <ul class="flex flex-wrap gap-2">
+          {
+            TOPIC_LIST.map((topic) => (
+              <li>
+                <a
+                  href={`/topics/${topic.slug}/`}
+                  class="inline-block rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1 text-xs font-medium text-[var(--color-ink-muted)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-ink)]"
+                >
+                  {topic.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="md:col-span-3 space-y-3">
+        <h2 class="font-mono text-xs font-medium uppercase tracking-wider text-[var(--color-ink-muted)]">
+          Explore
+        </h2>
+        <ul class="space-y-2 text-sm">
+          {
+            SITE.nav.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)]"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a
+              href="/about/#contact"
+              class="text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)]"
+            >
+              Get in touch
+            </a>
+          </li>
+          <li>
+            <a
+              href="/rss.xml"
+              class="text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)]"
+            >
+              RSS Feed
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div
+      class="mt-10 flex flex-col gap-3 border-t border-[var(--color-border)] pt-6 text-xs text-[var(--color-ink-muted)] sm:flex-row sm:items-center sm:justify-between"
+    >
+      <p>&copy; {year} {SITE.name}. Built with Astro, deployed on Cloudflare Pages.</p>
+      <p class="max-w-md sm:text-right">{SITE.disclaimer}</p>
+    </div>
+  </div>
+</footer>

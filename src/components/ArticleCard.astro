@@ -1,0 +1,89 @@
+---
+import type { ArticleEntry } from '@/utils/articles';
+import { estimateReadingTime, formatDate } from '@/utils/articles';
+import TopicBadge from './TopicBadge.astro';
+
+interface Props {
+  article: ArticleEntry;
+  variant?: 'featured' | 'list';
+}
+
+const { article, variant = 'list' } = Astro.props;
+const { title, description, pubDate, topic, draft } = article.data;
+const readingMinutes = estimateReadingTime(article.body);
+const href = `/articles/${article.id}/`;
+---
+
+{
+  variant === 'featured' ? (
+    <article class="group relative rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 transition-colors hover:border-[var(--color-accent)]/60 sm:p-8">
+      <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--color-ink-muted)]">
+        <TopicBadge topic={topic} linked={false} />
+        <span class="font-mono">{formatDate(pubDate)}</span>
+        <span aria-hidden="true">&middot;</span>
+        <span class="font-mono">{readingMinutes} min read</span>
+        {draft && (
+          <span class="rounded bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-medium text-amber-600 dark:text-amber-400">
+            Draft
+          </span>
+        )}
+      </div>
+
+      <h3 class="mt-4 font-serif text-2xl font-medium leading-snug tracking-[-0.015em] text-[var(--color-ink)] sm:text-3xl">
+        <a href={href} class="after:absolute after:inset-0 hover:text-[var(--color-accent)] transition-colors">
+          {title}
+        </a>
+      </h3>
+
+      <p class="mt-3 max-w-2xl text-base leading-relaxed text-[var(--color-ink-muted)]">
+        {description}
+      </p>
+
+      <div class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-accent)]">
+        <span>Read article</span>
+        <svg
+          class="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14"></path>
+          <path d="m12 5 7 7-7 7"></path>
+        </svg>
+      </div>
+    </article>
+  ) : (
+    <article class="group relative py-6 first:pt-2 last:pb-2">
+      <div class="flex flex-wrap items-center gap-2.5 text-xs text-[var(--color-ink-muted)]">
+        <TopicBadge topic={topic} linked={false} />
+        <time datetime={pubDate.toISOString()} class="font-mono">
+          {formatDate(pubDate)}
+        </time>
+        <span aria-hidden="true">&middot;</span>
+        <span class="font-mono">{readingMinutes} min read</span>
+        {draft && (
+          <span class="rounded bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-medium text-amber-600 dark:text-amber-400">
+            Draft
+          </span>
+        )}
+      </div>
+
+      <h3 class="mt-2.5 font-serif text-xl font-medium leading-snug tracking-[-0.01em] text-[var(--color-ink)] sm:text-[1.35rem]">
+        <a
+          href={href}
+          class="transition-colors group-hover:text-[var(--color-accent)]"
+        >
+          {title}
+        </a>
+      </h3>
+
+      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--color-ink-muted)] sm:text-[0.95rem]">
+        {description}
+      </p>
+    </article>
+  )
+}

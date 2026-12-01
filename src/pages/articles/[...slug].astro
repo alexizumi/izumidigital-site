@@ -1,0 +1,32 @@
+---
+import { render } from 'astro:content';
+import { getPublishedArticles } from '@/utils/articles';
+import ArticleLayout from '@/layouts/ArticleLayout.astro';
+
+export async function getStaticPaths() {
+  const articles = await getPublishedArticles();
+  return articles.map((article) => ({
+    params: { slug: article.id },
+    props: { article, allArticles: articles },
+  }));
+}
+
+const { article, allArticles } = Astro.props;
+const { Content, headings } = await render(article);
+
+const sameTopic = allArticles.filter(
+  (a) => a.id !== article.id && a.data.topic === article.data.topic
+);
+const fallbackOther = allArticles.filter(
+  (a) => a.id !== article.id && a.data.topic !== article.data.topic
+);
+const relatedArticles = [...sameTopic, ...fallbackOther].slice(0, 2);
+---
+
+<ArticleLayout
+  article={article}
+  headings={headings}
+  relatedArticles={relatedArticles}
+>
+  <Content />
+</ArticleLayout>

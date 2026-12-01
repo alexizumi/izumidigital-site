@@ -1,0 +1,36 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page Not Found"
+  description="The page you requested could not be found on izumidigital.pt."
+  noindex={true}
+>
+  <section class="mx-auto max-w-2xl px-4 py-24 text-center sm:px-6">
+    <p class="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--color-accent)]">
+      Error 404
+    </p>
+    <h1 class="mt-3 font-serif text-4xl font-medium text-[var(--color-ink)] sm:text-5xl">
+      Page not found
+    </h1>
+    <p class="mt-4 text-base leading-relaxed text-[var(--color-ink-muted)]">
+      That URL doesn’t exist anymore—Izumi Digital recently moved to a new static
+      publication format.
+    </p>
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <a
+        href="/"
+        class="rounded-lg bg-[var(--color-ink)] px-5 py-2.5 text-sm font-medium text-[var(--color-canvas)] transition-opacity hover:opacity-90"
+      >
+        Back to Home
+      </a>
+      <a
+        href="/articles/"
+        class="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-2.5 text-sm font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-accent)]"
+      >
+        Browse Articles
+      </a>
+    </div>
+  </section>
+</BaseLayout>

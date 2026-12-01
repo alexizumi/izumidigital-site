@@ -1,0 +1,27 @@
+---
+import type { TopicSlug } from '@/content.config';
+import { TOPIC_META } from '@/data/site';
+
+interface Props {
+  topic: TopicSlug;
+  linked?: boolean;
+}
+
+const { topic, linked = true } = Astro.props;
+const meta = TOPIC_META[topic];
+const classes =
+  'inline-flex items-center rounded-md bg-[var(--color-accent-soft)] px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wide text-[var(--color-accent)]';
+---
+
+{
+  linked ? (
+    <a
+      href={`/topics/${meta.slug}/`}
+      class:list={[classes, 'transition-opacity hover:opacity-80']}
+    >
+      {meta.shortLabel}
+    </a>
+  ) : (
+    <span class={classes}>{meta.shortLabel}</span>
+  )
+}

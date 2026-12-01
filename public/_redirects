@@ -1,0 +1,7 @@
+/portfolio       /projects/        301
+/portfolio/      /projects/        301
+/portfolio/*     /projects/        301
+/contact         /about/#contact   301
+/contact/        /about/#contact   301
+/services        /about/           301
+/services/       /about/           301

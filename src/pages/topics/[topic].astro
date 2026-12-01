@@ -1,0 +1,96 @@
+---
+import { TOPIC_LIST, TOPIC_META } from '@/data/site';
+import { getPublishedArticles } from '@/utils/articles';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArticleCard from '@/components/ArticleCard.astro';
+
+export async function getStaticPaths() {
+  const articles = await getPublishedArticles();
+  const topicCounts = Object.fromEntries(
+    TOPIC_LIST.map((t) => [
+      t.slug,
+      articles.filter((a) => a.data.topic === t.slug).length,
+    ])
+  );
+
+  return TOPIC_LIST.map((topic) => ({
+    params: { topic: topic.slug },
+    props: {
+      topicMeta: TOPIC_META[topic.slug],
+      articles: articles.filter((a) => a.data.topic === topic.slug),
+      allArticlesCount: articles.length,
+      topicCounts,
+    },
+  }));
+}
+
+const { topicMeta, articles, allArticlesCount, topicCounts } = Astro.props;
+---
+
+<BaseLayout
+  title={topicMeta.label}
+  description={topicMeta.description}
+>
+  <section class="mx-auto max-w-5xl px-4 pt-12 sm:px-6 sm:pt-16">
+    <header class="max-w-2xl">
+      <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[var(--color-accent)]">
+        Topic
+      </p>
+      <h1 class="mt-3 font-serif text-4xl font-medium tracking-[-0.02em] text-[var(--color-ink)] sm:text-5xl">
+        {topicMeta.label}
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-[var(--color-ink-muted)]">
+        {topicMeta.description}
+      </p>
+    </header>
+
+    <nav aria-label="Filter by topic" class="mt-8 flex flex-wrap items-center gap-2 border-b border-[var(--color-border)] pb-6">
+      <a
+        href="/articles/"
+        class="rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--color-ink-muted)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-ink)]"
+      >
+        All ({allArticlesCount})
+      </a>
+      {
+        TOPIC_LIST.map((topic) => {
+          const isCurrent = topic.slug === topicMeta.slug;
+          const count = topicCounts[topic.slug] ?? 0;
+          return (
+            <a
+              href={`/topics/${topic.slug}/`}
+              aria-current={isCurrent ? 'page' : undefined}
+              class:list={[
+                'rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors',
+                isCurrent
+                  ? 'bg-[var(--color-ink)] text-[var(--color-canvas)]'
+                  : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink-muted)] hover:border-[var(--color-accent)] hover:text-[var(--color-ink)]',
+              ]}
+            >
+              {topic.label}
+              {count > 0 && <span class="ml-1 opacity-70">({count})</span>}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    {
+      articles.length > 0 ? (
+        <div class="mt-4 divide-y divide-[var(--color-border)]">
+          {articles.map((article) => (
+            <ArticleCard article={article} />
+          ))}
+        </div>
+      ) : (
+        <div class="mt-10 rounded-2xl border border-dashed border-[var(--color-border)] bg-[var(--color-surface)]/60 p-8 text-center">
+          <p class="font-serif text-xl text-[var(--color-ink)]">
+            First {topicMeta.label.toLowerCase()} articles coming soon.
+          </p>
+          <p class="mt-2 text-sm text-[var(--color-ink-muted)]">
+            Browse <a href="/articles/" class="text-[var(--color-accent)] underline">all published articles</a> or subscribe via <a href="/rss.xml" class="text-[var(--color-accent)] underline">RSS</a>.
+          </p>
+        </div>
+      )
+    }
+  </section>
+</BaseLayout>

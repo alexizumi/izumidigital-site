@@ -1,0 +1,199 @@
+---
+import type { MarkdownHeading } from 'astro';
+import type { ArticleEntry } from '@/utils/articles';
+import { estimateReadingTime, formatDate } from '@/utils/articles';
+import { SITE, TOPIC_META } from '@/data/site';
+import BaseLayout from './BaseLayout.astro';
+import TopicBadge from '@/components/TopicBadge.astro';
+import ArticleCard from '@/components/ArticleCard.astro';
+
+interface Props {
+  article: ArticleEntry;
+  headings: MarkdownHeading[];
+  relatedArticles: ArticleEntry[];
+}
+
+const { article, headings, relatedArticles } = Astro.props;
+const { title, description, pubDate, updatedDate, topic, tags, canonicalUrl } =
+  article.data;
+const readingMinutes = estimateReadingTime(article.body);
+const topicMeta = TOPIC_META[topic];
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const articleUrl = new URL(`/articles/${article.id}/`, SITE.url).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  datePublished: pubDate.toISOString(),
+  dateModified: (updatedDate ?? pubDate).toISOString(),
+  articleSection: topicMeta.label,
+  keywords: tags.join(', '),
+  url: articleUrl,
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': articleUrl,
+  },
+  author: {
+    '@type': 'Person',
+    name: SITE.author,
+    url: `${SITE.url}/about/`,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+  },
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalUrl={canonicalUrl}
+  ogType="article"
+  publishedTime={pubDate.toISOString()}
+  modifiedTime={(updatedDate ?? pubDate).toISOString()}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-5xl px-4 pt-10 sm:px-6 sm:pt-14">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 font-mono text-xs text-[var(--color-ink-muted)]">
+      <a href="/articles/" class="transition-colors hover:text-[var(--color-ink)]">
+        &larr; Articles
+      </a>
+      <span aria-hidden="true">/</span>
+      <a
+        href={`/topics/${topicMeta.slug}/`}
+        class="transition-colors hover:text-[var(--color-ink)]"
+      >
+        {topicMeta.label}
+      </a>
+    </nav>
+
+    <!-- Header -->
+    <header class="max-w-3xl border-b border-[var(--color-border)] pb-8">
+      <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--color-ink-muted)]">
+        <TopicBadge topic={topic} />
+        <time datetime={pubDate.toISOString()} class="font-mono">
+          {formatDate(pubDate)}
+        </time>
+        {
+          updatedDate && (
+            <>
+              <span aria-hidden="true">&middot;</span>
+              <span class="font-mono">Updated {formatDate(updatedDate)}</span>
+            </>
+          )
+        }
+        <span aria-hidden="true">&middot;</span>
+        <span class="font-mono">{readingMinutes} min read</span>
+      </div>
+
+      <h1 class="mt-4 font-serif text-3xl font-medium leading-[1.15] tracking-[-0.02em] text-[var(--color-ink)] sm:text-5xl">
+        {title}
+      </h1>
+
+      <p class="mt-4 text-lg leading-relaxed text-[var(--color-ink-muted)]">
+        {description}
+      </p>
+    </header>
+
+    <!-- Content + Optional TOC -->
+    <div class="mt-10 grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-8">
+        <div class="editorial-prose prose prose-base max-w-[68ch] sm:prose-lg">
+          <slot />
+        </div>
+
+        <!-- Tags -->
+        {
+          tags.length > 0 && (
+            <div class="mt-10 flex flex-wrap items-center gap-2 border-t border-[var(--color-border)] pt-6">
+              <span class="font-mono text-xs uppercase tracking-wider text-[var(--color-ink-muted)] mr-1">
+                Tags:
+              </span>
+              {tags.map((tag) => (
+                <span class="rounded-md border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-2.5 py-0.5 font-mono text-xs text-[var(--color-ink-muted)]">
+                  #{tag}
+                </span>
+              ))}
+            </div>
+          )
+        }
+
+        <!-- Author & Disclaimer Card -->
+        <aside class="mt-10 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p class="text-sm font-semibold text-[var(--color-ink)]">
+                Written by {SITE.author}
+              </p>
+              <p class="mt-1 text-xs leading-relaxed text-[var(--color-ink-muted)]">
+                {SITE.disclaimer}
+              </p>
+            </div>
+            <a
+              href="/about/#contact"
+              class="inline-flex shrink-0 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-canvas)] px-3.5 py-2 text-xs font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+            >
+              Send feedback &rarr;
+            </a>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Sticky Desktop TOC -->
+      {
+        tocHeadings.length >= 2 && (
+          <aside class="hidden lg:col-span-4 lg:block">
+            <div class="sticky top-24 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]/70 p-5">
+              <h2 class="font-mono text-xs font-medium uppercase tracking-wider text-[var(--color-ink-muted)]">
+                On this page
+              </h2>
+              <nav aria-label="Table of contents" class="mt-3">
+                <ul class="space-y-2 text-sm">
+                  {tocHeadings.map((heading) => (
+                    <li class:list={[heading.depth === 3 && 'pl-3']}>
+                      <a
+                        href={`#${heading.slug}`}
+                        class="block leading-snug text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-accent)]"
+                      >
+                        {heading.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
+          </aside>
+        )
+      }
+    </div>
+
+    <!-- Related Articles -->
+    {
+      relatedArticles.length > 0 && (
+        <section class="mt-16 border-t border-[var(--color-border)] pt-12">
+          <div class="flex items-baseline justify-between">
+            <h2 class="font-serif text-2xl font-medium text-[var(--color-ink)]">
+              More to read
+            </h2>
+            <a
+              href="/articles/"
+              class="font-mono text-xs font-medium text-[var(--color-accent)] hover:text-[var(--color-accent-hover)]"
+            >
+              All articles &rarr;
+            </a>
+          </div>
+          <div class="mt-4 divide-y divide-[var(--color-border)]">
+            {relatedArticles.map((related) => (
+              <ArticleCard article={related} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </article>
+</BaseLayout>
