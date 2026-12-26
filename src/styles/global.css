@@ -131,3 +131,131 @@ html.dark .astro-code span {
   color: var(--shiki-dark) !important;
   background-color: var(--shiki-dark-bg) !important;
 }
+
+/* Hero tech blueprint grid & subtle kinetic animations */
+.hero-tech-grid {
+  background-image:
+    linear-gradient(to right, var(--color-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 35%, transparent 100%);
+  animation: hero-grid-drift 28s linear infinite;
+}
+
+.hero-glow-pulse {
+  animation: hero-glow 9s ease-in-out infinite;
+}
+
+.hero-spin-slow {
+  transform-origin: 160px 160px;
+  animation: hero-rotate 34s linear infinite;
+}
+
+.hero-spin-reverse {
+  transform-origin: 160px 160px;
+  animation: hero-rotate-reverse 46s linear infinite;
+}
+
+.hero-sweep {
+  transform-origin: 160px 160px;
+  animation: hero-rotate 8s linear infinite;
+}
+
+.hero-ripple {
+  transform-origin: 160px 160px;
+  animation: hero-sonar 4.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.hero-ripple-delayed {
+  transform-origin: 160px 160px;
+  animation: hero-sonar 4.5s cubic-bezier(0.16, 1, 0.3, 1) 2.25s infinite;
+}
+
+.hero-float-a {
+  animation: hero-float 6s ease-in-out infinite;
+}
+
+.hero-float-b {
+  animation: hero-float 7.5s ease-in-out 1.2s infinite;
+}
+
+.hero-float-c {
+  animation: hero-float 6.8s ease-in-out 2.4s infinite;
+}
+
+@keyframes hero-grid-drift {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 40px 40px;
+  }
+}
+
+@keyframes hero-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes hero-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hero-rotate-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes hero-sonar {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+}
+
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-tech-grid,
+  .hero-glow-pulse,
+  .hero-spin-slow,
+  .hero-spin-reverse,
+  .hero-sweep,
+  .hero-ripple,
+  .hero-ripple-delayed,
+  .hero-float-a,
+  .hero-float-b,
+  .hero-float-c {
+    animation: none !important;
+  }
+}
+

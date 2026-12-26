@@ -1,8 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
-import { SITE, TOPIC_LIST } from '@/data/site';
+import { SITE } from '@/data/site';
 import { getPublishedArticles } from '@/utils/articles';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/Hero.astro';
 import ArticleCard from '@/components/ArticleCard.astro';
 import ProjectCard from '@/components/ProjectCard.astro';
 
@@ -18,41 +19,10 @@ const projects = (await getCollection('projects'))
 ---
 
 <BaseLayout>
-  <!-- Editorial Hero -->
-  <section class="mx-auto max-w-5xl px-4 pt-12 pb-12 sm:px-6 sm:pt-20 sm:pb-16">
-    <div class="max-w-3xl">
-      <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[var(--color-accent)]">
-        Independent Publication &amp; Digital Lab
-      </p>
-
-      <h1 class="mt-4 font-serif text-4xl font-medium leading-[1.12] tracking-[-0.025em] text-[var(--color-ink)] sm:text-5xl lg:text-[3.35rem]">
-        Writing at the intersection of security, web craft, AI, and digital clarity.
-      </h1>
-
-      <p class="mt-5 max-w-2xl text-base leading-relaxed text-[var(--color-ink-muted)] sm:text-lg">
-        I’m Alex — working by day in IT helpdesk &amp; security engineering, and writing here
-        about what I learn across cybersecurity, resilient web design, AI workflows, branding,
-        and digital marketing.
-      </p>
-
-      <!-- Topic Pills -->
-      <div class="mt-7 flex flex-wrap items-center gap-2">
-        {
-          TOPIC_LIST.map((topic) => (
-            <a
-              href={`/topics/${topic.slug}/`}
-              class="rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--color-ink-muted)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-ink)]"
-            >
-              {topic.label}
-            </a>
-          ))
-        }
-      </div>
-    </div>
-  </section>
+  <Hero articleCount={articles.length} />
 
   <!-- Featured & Recent Articles -->
-  <section class="mx-auto max-w-5xl border-t border-[var(--color-border)] px-4 py-12 sm:px-6 sm:py-16">
+  <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
     <div class="flex items-baseline justify-between gap-4">
       <div>
         <h2 class="font-serif text-2xl font-medium tracking-[-0.015em] text-[var(--color-ink)] sm:text-3xl">
