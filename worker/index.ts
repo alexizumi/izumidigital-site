@@ -195,6 +195,8 @@ async function handleContactPost(
   });
 
   if (!resendRes.ok) {
+    const errBody = await resendRes.text().catch(() => '');
+    console.error('Resend API delivery failed:', resendRes.status, errBody);
     return jsonResponse(
       { ok: false, error: 'Unable to deliver your message right now. Please try again later.' },
       502
