@@ -110,7 +110,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
       />
     ) : (
       <p class="rounded-lg border border-dashed border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-3.5 py-2.5 font-mono text-xs text-[var(--color-ink-muted)]">
-        Spam protection (Cloudflare Turnstile) activates automatically once <code>PUBLIC_TURNSTILE_SITE_KEY</code> is set in Cloudflare Pages.
+        Spam protection (Cloudflare Turnstile) activates automatically once <code>PUBLIC_TURNSTILE_SITE_KEY</code> is set in Cloudflare Build variables.
       </p>
     )
   }
