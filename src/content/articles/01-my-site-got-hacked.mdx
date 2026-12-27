@@ -1,0 +1,75 @@
+---
+title: "My site got hacked. Now what?"
+description: "A calm, step-by-step WordPress cleanup I actually use — check the whole hosting account, back up, work out the damage, clean, change the locks, and only then go live again."
+pubDate: 2026-12-01
+topic: "security"
+tags: ["wordpress", "security", "deshacking", "ovh", "hardening"]
+featured: true
+draft: false
+---
+
+Breathe. Your site isn't dead. Someone just came in without being invited. And yes, this happens to a lot of people — even people with security plugins and good intentions.
+
+I'm learning this hands-on, managing WordPress sites on shared hosting, so here's the method I actually use. It's not magic, and there's no magic button. It's like cleaning up the house after a party you didn't organise: first protect what's still good, then work out the damage, clean everything, change the locks, and only then open the door again.
+
+I learned some of this the hard way. One site I cleaned was infected again a few days later, because the problem was not only inside that site. So this is the honest version, including the parts I missed the first time.
+
+## First, recognise it — and check the whole account
+
+Sometimes the signs are obvious: a fake maintenance page, strange redirects, spam pages you never created, or a login page that has disappeared. Sometimes they are quieter: an administrator you don't recognise, files changed in the middle of the night, or a security alert about a plugin you thought was fine.
+
+And here is the golden rule: **on shared hosting, malware on one site can reinfect the other sites on the same account.**
+
+So don't only check the sick site. Check every site on the account, the folders above them, and even folders that are not WordPress at all. In my case, malicious files were also hiding outside the websites, and in a neighbouring folder dressed up to look like WordPress. If you clean one room and leave the intruder in the next one, he will be back.
+
+## 1. Backup — first, save what's still alive
+
+Before you touch anything, back up the files and the database, and keep that backup **outside** the site's public folder. A backup inside a hacked site is like hiding your house key under the doormat: the intruder knows where to look too.
+
+Put the site in maintenance mode while you work. Visitors wait, bots stay out, and you work in peace.
+
+Keep a copy of what you found, too — the strange files, the list of changes, your notes. Don't delete that evidence as soon as the site looks better. If the infection comes back, that record is how you work out what you missed.
+
+## 2. Work out the damage — play detective
+
+Now the detective part. The goal is to answer three questions: what was changed, what was added, and who is hanging around here who shouldn't be.
+
+Check the integrity of WordPress and its plugins against the official versions. List the administrators. Look for code hiding where only images should be, strange files in the root, duplicated folders, files disguised as images or fonts, and rules that quietly redirect visitors or let spam pages through while blocking everyone else.
+
+Check the places people forget: scheduled tasks in your hosting panel, verification files for search engines that you don't recognise, and any premium plugin whose origin you can't explain. If a paid plugin came from an unofficial copy, that may be how this started.
+
+And be careful with false alarms. Not every warning means malware. A legitimate plugin file, a theme library, or a tool bug can look suspicious. Verify before you delete, or you may break a healthy site while trying to save it.
+
+## 3. Clean — throw out what's bad and reinstall what's official
+
+Here's the trap most people fall into: reinstalling a plugin replaces the official files, **but it doesn't delete the extra files the attacker created**. It's like changing the lock and leaving the thief hiding in the wardrobe.
+
+So the cleaning has to be serious. Restore permissions where files have been locked, remove the infected core folders completely before reinstalling WordPress from the official source, delete the dodgy rule files that appeared inside plugins and themes, and reinstall every plugin and theme from its official source.
+
+Paid plugins need extra care. Delete the folder and install it again from the seller's official file. No "fixed" copies from the internet.
+
+Also remove strange files in the root and in the uploads area, unknown administrators, and anything you found hiding outside the site folder. One small correction to something people often repeat: some index files should be almost empty, but the main one legitimately loads WordPress. Know which is which before deleting.
+
+## 4. Change the locks — passwords and hardening
+
+Cleaning without changing the passwords is like cleaning the house and leaving the same key under the same doormat. The attacker comes back the same night.
+
+For every site, generate new security keys, end every active session, and change every administrator password — strong and unique, please. If you still have a user called `admin`, create a new administrator with a unique name and delete `admin`. It's the first name any attacker tries.
+
+Then change the database and hosting passwords too, and review who has access to the hosting account itself. Turn on two-factor authentication where you can. If a password was ever shown in a log, a screenshot or a message, treat it as exposed and change it.
+
+Add the extra bolts: turn off file editing inside the WordPress dashboard, block code from running in the uploads area, keep permissions tight, keep everything updated, and use a good security plugin and automatic backups stored away from the site. None of that replaces the basics. Together, they make the next attack much harder.
+
+## 5. Check again — clean is more than one green tick
+
+Before you reopen the site, run the integrity checks again on every site. But a clean checksum result on its own is not proof that everything is clean. It does not check your database, your scheduled tasks, extra files outside WordPress, or the neighbouring folders.
+
+So check those again too. Then clear the cache, log in to each site, click through the important pages, and watch it closely for a few days. Keep your backup and your evidence until you are sure it has stayed clean and stable.
+
+And that's it — clean site, new locks, and you with a story to tell. Cleaning a hacked site isn't about being a security genius. It's about staying calm, following the steps, checking the whole account, and not leaving doors open.
+
+---
+
+If your site is hacked and you need more help, or you are not sure whether what you found is malware or a false alarm, contact me using the form in the [About section](/about/). Tell me what you are seeing, and I will do my best to point you in the right direction.
+
+*I'm learning and sharing as I learn — if you find a better step, tell me.*
